@@ -1,974 +1,1129 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark" data-accent="blue">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>КиберЩит — Интерактивный справочник и тренажёр</title>
+<title>КиберЩит — Интерактивный справочник и тренажёр по кибербезопасности</title>
 <style>
   :root {
     --bg: #0b0f19;
-    --surface: #131a2a;
-    --surface-hover: #1b243a;
-    --border: #25314d;
-    --text: #e2e8f0;
+    --bg-card: #131a2a;
+    --bg-soft: #1a2338;
+    --text: #e6edf7;
     --text-muted: #94a3b8;
+    --border: #243049;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
-    --accent-soft: rgba(59, 130, 246, 0.15);
+    --accent-glow: rgba(59, 130, 246, 0.25);
     --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.15);
     --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.15);
     --warning: #f59e0b;
-    --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-heading: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-main: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
   [data-theme="light"] {
-    --bg: #f1f5f9;
-    --surface: #ffffff;
-    --surface-hover: #f8fafc;
+    --bg: #f4f7fb;
+    --bg-card: #ffffff;
+    --bg-soft: #e9eef6;
+    --text: #1e293b;
+    --text-muted: #64748b;
     --border: #cbd5e1;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --accent-soft: rgba(59, 130, 246, 0.1);
   }
 
   [data-accent="green"] {
-    --accent: #22c55e;
-    --accent-hover: #16a34a;
-    --accent-soft: rgba(34, 197, 94, 0.15);
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --accent-glow: rgba(16, 185, 129, 0.25);
   }
 
   [data-accent="purple"] {
-    --accent: #a855f7;
-    --accent-hover: #9333ea;
-    --accent-soft: rgba(168, 85, 247, 0.15);
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-glow: rgba(139, 92, 246, 0.25);
   }
 
   [data-accent="amber"] {
     --accent: #f59e0b;
     --accent-hover: #d97706;
-    --accent-soft: rgba(245, 158, 11, 0.15);
+    --accent-glow: rgba(245, 158, 11, 0.25);
   }
 
   [data-accent="cyberpunk"] {
-    --bg: #08080c;
-    --surface: #12121c;
-    --surface-hover: #1c1c2b;
-    --border: #00f0ff;
+    --bg: #090a0f;
+    --bg-card: #12131f;
+    --bg-soft: #1b1d2e;
     --text: #fcee09;
     --text-muted: #00f0ff;
+    --border: #ff003c;
     --accent: #fcee09;
-    --accent-hover: #e5d800;
-    --accent-soft: rgba(252, 238, 9, 0.15);
+    --accent-hover: #00f0ff;
+    --accent-glow: rgba(252, 238, 9, 0.35);
     --danger: #ff003c;
-    --danger-soft: rgba(255, 0, 60, 0.2);
-    --font-main: 'Courier New', Consolas, monospace;
-    --font-heading: 'Courier New', Consolas, monospace;
+    --success: #00f0ff;
   }
 
-  [data-font="serif"] {
-    --font-main: Georgia, 'Times New Roman', serif;
-    --font-heading: Georgia, 'Times New Roman', serif;
+  [data-accent="cyberpunk"] .btn-primary {
+    color: #090a0f;
+    font-weight: 700;
   }
 
-  [data-font="mono"] {
-    --font-main: 'Courier New', Consolas, monospace;
-    --font-heading: 'Courier New', Consolas, monospace;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
+    font-family: var(--font-main);
     background-color: var(--bg);
     color: var(--text);
-    font-family: var(--font-main);
     line-height: 1.6;
-    transition: background 0.3s, color 0.3s;
+    transition: background-color 0.25s, color 0.25s;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-heading);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  /* Header & Binary Canvas */
-  header {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-  #binary-canvas {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    opacity: 0.16;
-    pointer-events: none;
-  }
   .container {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 0 20px;
-    position: relative;
-    z-index: 2;
+    padding: 0 18px;
   }
-  .top-bar {
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+
+  .topbar-inner {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 18px 0;
-    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 12px;
+    flex-wrap: wrap;
   }
+
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-  }
-  .brand-icon {
-    width: 40px; height: 40px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    color: var(--accent);
-  }
-  .brand-title { font-size: 1.35rem; font-weight: 600; }
-  .brand-sub { font-size: 0.8rem; color: var(--text-muted); }
-
-  .controls { display: flex; gap: 8px; align-items: center; }
-  .btn-icon {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    gap: 10px;
+    text-decoration: none;
     color: var(--text);
-    padding: 8px 12px;
+  }
+
+  .brand-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: var(--bg-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 0.9rem;
-    display: flex; align-items: center; gap: 6px;
+    font-family: inherit;
     transition: 0.2s;
   }
-  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* Hero */
+  .icon-btn:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  /* Settings Drawer */
+  .settings-panel {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .settings-panel.open {
+    display: block;
+  }
+
+  .accent-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .accent-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+
+  .accent-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  /* Hero with Binary Canvas */
   .hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    padding: 36px 0;
+    background: var(--bg-card);
+  }
+
+  #binaryCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     gap: 24px;
-    padding: 28px 0 36px;
     align-items: center;
   }
-  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
-  .hero h1 { font-size: 2rem; line-height: 1.25; margin-bottom: 12px; }
-  .hero p { color: var(--text-muted); font-size: 1rem; margin-bottom: 18px; }
-  .terminal {
+
+  @media (max-width: 820px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  h1, h2, h3 {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .hero h1 {
+    font-size: 1.85rem;
+    margin-bottom: 12px;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .terminal-box {
     background: #070a12;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    font-family: 'Courier New', Consolas, monospace;
-    font-size: 0.85rem;
-    color: #94a3b8;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.88rem;
+    color: #38bdf8;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   }
-  .term-dots { display: flex; gap: 6px; margin-bottom: 12px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; }
-  .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
-  .term-line { margin-bottom: 6px; }
-  .term-ok { color: var(--accent); }
+
+  [data-accent="green"] .terminal-box { color: #34d399; }
+  [data-accent="purple"] .terminal-box { color: #c084fc; }
+  [data-accent="amber"] .terminal-box { color: #fbbf24; }
+  [data-accent="cyberpunk"] .terminal-box { color: #fcee09; border-color: #00f0ff; }
+
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .terminal-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #475569;
+  }
+
+  .terminal-dots span:first-child { background: #ef4444; }
+  .terminal-dots span:nth-child(2) { background: #f59e0b; }
+  .terminal-dots span:nth-child(3) { background: #10b981; }
 
   /* Tabs */
-  .nav-tabs {
+  .tabs {
     display: flex;
     gap: 8px;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+    border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
   }
+
   .tab-btn {
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--text-muted);
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
     padding: 10px 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 0.95rem;
-    font-family: var(--font-heading);
-    white-space: nowrap;
+    font-weight: 500;
+    font-family: inherit;
     transition: 0.2s;
   }
-  .tab-btn:hover { background: var(--surface-hover); color: var(--text); }
-  .tab-btn.active {
-    background: var(--accent-soft);
+
+  .tab-btn:hover {
     border-color: var(--accent);
-    color: var(--accent);
-    font-weight: 600;
   }
 
-  /* Main Sections */
-  main { padding: 32px 0 60px; }
-  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
-  .tab-panel.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
 
-  .section-block { margin-bottom: 36px; }
-  .section-title { font-size: 1.45rem; margin-bottom: 8px; }
-  .section-desc { color: var(--text-muted); margin-bottom: 20px; }
+  [data-accent="cyberpunk"] .tab-btn.active {
+    color: #090a0f;
+    font-weight: 700;
+  }
 
+  .tab-pane {
+    display: none;
+    padding-bottom: 40px;
+  }
+
+  .tab-pane.active {
+    display: block;
+  }
+
+  /* Cards & Grids */
   .card {
-    background: var(--surface);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 20px;
-    transition: 0.2s;
+    margin-bottom: 18px;
   }
-  .card:hover { border-color: var(--accent); }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+
+  .card h2 {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .sub-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px;
+  }
 
   .badge {
     display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
     font-size: 0.78rem;
-    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--accent);
     color: var(--accent);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
-  .badge.danger { background: var(--danger-soft); color: var(--danger); }
-  .badge.success { background: var(--success-soft); color: var(--success); }
 
   /* Interactive Message Anatomy */
-  .msg-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
-    max-width: 680px;
+  .msg-bubble {
+    background: var(--bg-soft);
+    border-left: 4px solid var(--danger);
+    padding: 16px;
+    border-radius: 8px;
+    margin: 12px 0;
   }
-  .hotspot {
-    background: var(--danger-soft);
+
+  .clue-span {
+    background: rgba(239, 68, 68, 0.2);
     border-bottom: 2px dashed var(--danger);
-    color: var(--text);
     padding: 1px 4px;
     border-radius: 4px;
     cursor: pointer;
-    font-weight: 600;
-  }
-  .hotspot-info {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 8px;
-    background: var(--accent-soft);
-    border-left: 3px solid var(--accent);
-    font-size: 0.92rem;
+    font-weight: 500;
   }
 
-  /* Schemes Filter & Search */
-  .toolbar {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
+  .clue-span:hover {
+    background: rgba(239, 68, 68, 0.35);
   }
-  .search-input {
-    flex: 1;
-    min-width: 220px;
+
+  .clue-output {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  /* Lists */
+  ul.clean-list {
+    list-style: none;
+  }
+
+  ul.clean-list li {
+    padding: 7px 0 7px 22px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  ul.clean-list li:last-child {
+    border-bottom: none;
+  }
+
+  ul.clean-list li::before {
+    content: "•";
+    color: var(--accent);
+    font-weight: bold;
+    position: absolute;
+    left: 6px;
+  }
+
+  /* Filters & Search */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .search-input, .text-input {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
     padding: 10px 14px;
     border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
     font-size: 0.95rem;
-  }
-  .filter-btn {
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-  .filter-btn.active {
-    background: var(--accent);
-    color: #0b0f19;
-    border-color: var(--accent);
-    font-weight: 600;
+    font-family: inherit;
+    width: 100%;
   }
 
-  /* Buttons & Inputs */
-  .btn {
+  .search-input {
+    max-width: 340px;
+  }
+
+  .filter-btn {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .filter-btn.active {
     background: var(--accent);
-    color: #0b0f19;
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  [data-accent="cyberpunk"] .filter-btn.active {
+    color: #090a0f;
+    font-weight: 700;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
     border: none;
     padding: 10px 18px;
     border-radius: 8px;
-    font-weight: 600;
     cursor: pointer;
     font-size: 0.95rem;
+    font-family: inherit;
     transition: 0.2s;
   }
-  .btn:hover { background: var(--accent-hover); }
-  .btn-outline {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 16px;
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
     border-radius: 8px;
     cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
   }
-  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* Simulator */
-  .chat-bubble {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 16px;
-    border-radius: 12px;
-    margin: 14px 0;
-    font-size: 1rem;
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
   }
-  .sim-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  .feedback {
+
+  /* Simulator & Password Meter */
+  .sim-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 10px;
+  }
+
+  .sim-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
     margin-top: 14px;
+  }
+
+  .feedback {
+    margin-top: 12px;
     padding: 12px;
     border-radius: 8px;
+    font-size: 0.93rem;
     display: none;
   }
-  .feedback.ok { display: block; background: var(--success-soft); border: 1px solid var(--success); }
-  .feedback.err { display: block; background: var(--danger-soft); border: 1px solid var(--danger); }
 
-  /* Domain Game */
-  .domain-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
-  @media (max-width: 600px) { .domain-pair { grid-template-columns: 1fr; } }
-  .domain-card {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 16px;
-    border-radius: 10px;
-    text-align: center;
-    font-family: 'Courier New', monospace;
-    font-size: 1.05rem;
-    cursor: pointer;
-    transition: 0.2s;
+  .feedback.ok {
+    display: block;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--success);
   }
-  .domain-card:hover { border-color: var(--accent); }
 
-  /* Password Tool */
-  .meter {
-    height: 8px;
+  .feedback.bad {
+    display: block;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--danger);
+  }
+
+  .meter-bar {
+    height: 10px;
     background: var(--bg);
-    border-radius: 999px;
+    border-radius: 6px;
     overflow: hidden;
     margin: 12px 0;
-  }
-  .meter-fill { height: 100%; width: 0%; background: var(--danger); transition: 0.3s; }
-
-  /* Drawer & Modal */
-  .drawer {
-    position: fixed;
-    top: 72px; right: 20px;
-    width: 280px;
-    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
-    z-index: 50;
-    display: none;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
   }
-  .drawer.open { display: block; }
-  .swatch-row { display: flex; gap: 8px; margin: 10px 0 16px; flex-wrap: wrap; }
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
-    border: 2px solid transparent;
-  }
-  .swatch.active { border-color: #fff; transform: scale(1.1); }
 
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-    display: none; align-items: center; justify-content: center; z-index: 60;
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--danger);
+    transition: width 0.3s, background-color 0.3s;
   }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--surface);
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 24px;
-    max-width: 340px;
+    max-width: 380px;
+    width: 100%;
     text-align: center;
   }
 
   .toast {
-    position: fixed; bottom: 20px; right: 20px;
-    background: var(--surface); border: 1px solid var(--accent);
-    color: var(--accent); padding: 12px 18px; border-radius: 10px;
-    font-family: 'Courier New', monospace; font-size: 0.9rem;
-    z-index: 100; display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg-card);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 12px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    z-index: 120;
+    display: none;
+    font-size: 0.92rem;
   }
 
   footer {
     border-top: 1px solid var(--border);
+    background: var(--bg-card);
     padding: 24px 0;
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
   }
-  .footer-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
 </style>
 </head>
-<body data-theme="dark" data-accent="blue" data-font="sans">
+<body>
 
-<header>
-  <canvas id="binary-canvas"></canvas>
+<header class="topbar">
   <div class="container">
-    <div class="top-bar">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <rect x="9" y="10" width="6" height="5" rx="1"/>
-            <path d="M10 10V8a2 2 0 1 1 4 0v2"/>
-          </svg>
-        </div>
-        <div>
-          <div class="brand-title">КиберЩит</div>
-          <div class="brand-sub">Практикум цифровой безопасности для школьников</div>
-        </div>
-      </div>
-
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <rect x="9" y="10" width="6" height="5" rx="1"/>
+          <path d="M10 10V8a2 2 0 1 1 4 0v2"/>
+        </svg>
+        <span class="brand-title">КиберЩит</span>
+      </a>
       <div class="controls">
-        <button class="btn-icon" id="theme-toggle" title="Сменить светлую/тёмную тему">Тема: Тёмная</button>
-        <button class="btn-icon" id="qr-open">QR-код</button>
-        <button class="btn-icon" id="settings-open">Настройки</button>
+        <button class="icon-btn" id="themeToggle">Светлая / Тёмная</button>
+        <button class="icon-btn" id="qrOpenBtn">QR-код</button>
+        <button class="icon-btn" id="settingsToggle">Оформление</button>
       </div>
     </div>
 
-    <div class="hero">
-      <div>
-        <h1>Как не попасться на уловки интернет-мошенников</h1>
-        <p>Каждый день мы общаемся в мессенджерах, оплачиваем покупки и храним личные данные в сети. Этот справочник поможет вовремя распознать социальную инженерию, защитить аккаунты и проверить свои навыки на интерактивном тренажёре.</p>
-      </div>
-      <div class="terminal">
-        <div class="term-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-        <div class="term-line">&gt; init cybershield_module --v2.4</div>
-        <div class="term-line">&gt; анализ угроз: <span class="term-ok">фишинг, вишинг, дипфейки</span></div>
-        <div class="term-line">&gt; база схем: <span class="term-ok">10 актуальных сценариев</span></div>
-        <div class="term-line">&gt; тренажёр: <span class="term-ok">готов к тестированию</span></div>
+    <div class="settings-panel" id="settingsPanel">
+      <div><strong>Цветовая схема интерфейса:</strong></div>
+      <div class="accent-list" id="accentButtons">
+        <button class="accent-btn active" data-accent="blue">Кибер-синий</button>
+        <button class="accent-btn" data-accent="green">Хакерский зелёный</button>
+        <button class="accent-btn" data-accent="purple">Неон-фиолетовый</button>
+        <button class="accent-btn" data-accent="amber">Янтарный</button>
+        <button class="accent-btn" data-accent="cyberpunk" id="cpSecretBtn" style="display:none;">Cyberpunk 2077</button>
       </div>
     </div>
-
-    <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="theory">1. База знаний</button>
-      <button class="tab-btn" data-tab="schemes">2. Схемы обмана (10)</button>
-      <button class="tab-btn" data-tab="emergency">3. Экстренная помощь</button>
-      <button class="tab-btn" data-tab="trainer">4. Тренажёр и инструменты</button>
-    </nav>
   </div>
 </header>
 
-<!-- Settings Drawer -->
-<div class="drawer" id="settings-drawer">
-  <h4 style="margin-bottom: 6px;">Цветовой акцент</h4>
-  <div class="swatch-row" id="accent-swatches">
-    <div class="swatch active" data-val="blue" style="background:#3b82f6;" title="Кибер-синий"></div>
-    <div class="swatch" data-val="green" style="background:#22c55e;" title="Хакерский зелёный"></div>
-    <div class="swatch" data-val="purple" style="background:#a855f7;" title="Неон-фиолетовый"></div>
-    <div class="swatch" data-val="amber" style="background:#f59e0b;" title="Янтарный"></div>
-    <div class="swatch" id="cp-swatch" data-val="cyberpunk" style="background:linear-gradient(135deg,#fcee09 50%,#00f0ff 50%); display:none;" title="Cyberpunk 2077"></div>
-  </div>
-  <h4 style="margin-bottom: 8px;">Шрифт интерфейса</h4>
-  <div style="display:flex; flex-direction:column; gap:6px;">
-    <button class="btn-outline" data-fontval="sans">Современный (Без засечек)</button>
-    <button class="btn-outline" data-fontval="serif">Книжный (С засечками)</button>
-    <button class="btn-outline" data-fontval="mono">Технический (Код)</button>
-  </div>
-</div>
-
-<!-- QR Modal -->
-<div class="modal-backdrop" id="qr-modal">
-  <div class="modal">
-    <h3 style="margin-bottom: 8px;">Открыть на смартфоне</h3>
-    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">Отсканируйте код камерой телефона для перехода на сайт</p>
-    <div style="background:#fff; padding:12px; border-radius:10px; display:inline-block; margin-bottom:14px;">
-      <svg width="160" height="160" viewBox="0 0 100 100" fill="#000">
-        <rect x="10" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/><rect x="17" y="17" width="11" height="11"/>
-        <rect x="65" y="10" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/><rect x="72" y="17" width="11" height="11"/>
-        <rect x="10" y="65" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/><rect x="17" y="72" width="11" height="11"/>
-        <rect x="45" y="12" width="8" height="8"/><rect x="45" y="28" width="8" height="16"/><rect x="12" y="45" width="16" height="8"/>
-        <rect x="36" y="50" width="14" height="14"/><rect x="60" y="45" width="10" height="10"/><rect x="78" y="48" width="12" height="12"/>
-        <rect x="45" y="72" width="12" height="18"/><rect x="66" y="68" width="22" height="8"/><rect x="72" y="82" width="16" height="8"/>
-      </svg>
+<section class="hero">
+  <canvas id="binaryCanvas"></canvas>
+  <div class="container hero-grid">
+    <div>
+      <h1>Как не попасться на уловки интернет-мошенников</h1>
+      <p>Интерактивный справочник и тренажёр цифровой безопасности для школьников: разбор схем социальной инженерии, алгоритмы защиты аккаунтов и проверка знаний на реальных кейсах.</p>
+      <button class="btn-primary" onclick="switchTab('practice')">Перейти к тренажёру</button>
     </div>
-    <div style="font-size:0.8rem; word-break:break-all; color:var(--accent); margin-bottom:14px;">https://xoilocks.github.io/cybershield/</div>
-    <button class="btn" id="qr-close" style="width:100%;">Закрыть</button>
+    <div class="terminal-box">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div>&gt; INIT CYBERSHIELD_MODULE v2.4...</div>
+      <div>&gt; STATUS: <span style="color:#10b981;">ACTIVE PROTECTION</span></div>
+      <div>&gt; DATABASE: 10 SCAM SCHEMES LOADED</div>
+      <div>&gt; SIMULATOR: 22 INTERACTIVE CASES READY</div>
+      <div>&gt; HINT: TRY SECRET KEYWORD IN PASSWORD CHECKER_</div>
+    </div>
   </div>
-</div>
-
-<div class="toast" id="toast"></div>
+</section>
 
 <main class="container">
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="theory">1. База знаний</button>
+    <button class="tab-btn" data-tab="schemes">2. Схемы обмана (10)</button>
+    <button class="tab-btn" data-tab="help">3. Экстренная помощь</button>
+    <button class="tab-btn" data-tab="practice">4. Тренажёр и инструменты</button>
+  </nav>
 
   <!-- TAB 1: THEORY -->
-  <section class="tab-panel active" id="tab-theory">
-    <div class="section-block card">
-      <span class="badge">Введение в проблему</span>
-      <h2 class="section-title">Почему в зоне риска сегодня находится каждый</h2>
-      <p style="margin-bottom:12px;">Современные злоумышленники редко тратят ресурсы на сложный технический взлом защищённых серверов. Гораздо проще воздействовать на самого пользователя с помощью <strong>социальной инженерии</strong> — набора психологических приёмов, заставляющих человека добровольно передать пароль, код из СМС или перевести деньги.</p>
-      <p style="color:var(--text-muted);">Подростки и школьники становятся частой мишенью атак: мошенники маскируются под организаторов конкурсов, службу поддержки популярных игр, одноклассников или сотрудников государственных ведомств. Главная защита от таких уловок — привычка брать паузу и проверять любую входящую информацию.</p>
+  <section class="tab-pane active" id="tab-theory">
+    <div class="card">
+      <h2>Почему сегодня в зоне риска каждый</h2>
+      <p style="margin-bottom:10px;">Каждый из нас в нынешнее время ежедневно пользуется интернетом, мессенджерами, социальными сетями и онлайн-сервисами. Через смартфон мы общаемся с друзьями, оплачиваем покупки, заходим в электронный дневник и храним личные фотографии. Однако вместе с удобством цифрового мира выросла и активность злоумышленников.</p>
+      <p>Современные киберпреступники всё реже взламывают сложные серверы напрямую — гораздо проще обмануть самого человека с помощью психологических уловок. Этот метод называется <strong>социальной инженерией</strong>. Понимание того, как устроены такие манипуляции, помогает вовремя остановиться и сохранить свои аккаунты и деньги.</p>
     </div>
 
-    <div class="section-block">
-      <h2 class="section-title">Психология обмана: 4 рычага давления</h2>
-      <p class="section-desc">Почти любая мошенническая схема строится на одной из этих эмоций:</p>
+    <div class="card">
+      <h2>Психология обмана: на какие эмоции давят мошенники</h2>
       <div class="grid-2">
-        <div class="card">
-          <span class="badge danger">Рычаг 1</span>
+        <div class="sub-box">
+          <span class="badge">Рычаг 1</span>
           <h3>Искусственная срочность</h3>
-          <p style="color:var(--text-muted); margin-top:6px;">Фразы «осталось 15 минут», «аккаунт будет удалён прямо сейчас» или «акция заканчивается» лишают человека времени на спокойную проверку фактов.</p>
+          <p>Фразы «осталось 15 минут», «аккаунт будет удалён прямо сейчас» или «успей забрать приз первым» отключают критическое мышление и заставляют действовать без проверки.</p>
         </div>
-        <div class="card">
-          <span class="badge danger">Рычаг 2</span>
-          <h3>Страх и запугивание</h3>
-          <p style="color:var(--text-muted); margin-top:6px;">Сообщения о «взломе Госуслуг», «подозрительном переводе» или «проблемах у родителей» вызывают панику, в которой люди выполняют инструкции не задумываясь.</p>
+        <div class="sub-box">
+          <span class="badge">Рычаг 2</span>
+          <h3>Страх потери или проблем</h3>
+          <p>Сообщения о взломе аккаунта, списании денег с карты или «проверке из ведомства» вызывают панику, в которой человек готов продиктовать любой код из СМС.</p>
         </div>
-        <div class="card">
+        <div class="sub-box">
           <span class="badge">Рычаг 3</span>
           <h3>Жажда лёгкой выгоды</h3>
-          <p style="color:var(--text-muted); margin-top:6px;">Обещания бесплатной игровой валюты, редких скинов, дорогих призов или лёгкого заработка за лайки заставляют терять бдительность и вводить логины на чужих сайтах.</p>
+          <p>Обещания бесплатной игровой валюты, дорогих скинов, крупных выигрышей или лёгкого заработка на переводах заставляют забыть об осторожности.</p>
         </div>
-        <div class="card">
+        <div class="sub-box">
           <span class="badge">Рычаг 4</span>
-          <h3>Доверие к авторитету</h3>
-          <p style="color:var(--text-muted); margin-top:6px;">Аферисты подделывают аккаунты директоров школ, учителей, знакомых или сотрудников банков, чтобы жертва не посмела отказать в просьбе.</p>
+          <h3>Давление «авторитетом»</h3>
+          <p>Злоумышленники выдают себя за сотрудников банка, техподдержки, учителей или близких друзей, рассчитывая на привычку доверять знакомым именам.</p>
         </div>
       </div>
     </div>
 
-    <div class="section-block">
-      <h2 class="section-title">Анатомия фейкового сообщения</h2>
-      <p class="section-desc">Нажмите на подсвеченные красным фрагменты в примере ниже, чтобы увидеть, что выдаёт мошенника:</p>
-      <div class="msg-box">
-        <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">Сообщение от: Неизвестный контакт (подписан как «Техподдержка»)</div>
-        <p>Здравствуйте! Ваша учётная запись попала в список на <span class="hotspot" data-tip="Признак 1 (Запугивание и срочность): официальные сервисы никогда не угрожают мгновенным удалением аккаунта в личных сообщениях мессенджера.">экстренную блокировку в течение 20 минут</span> из-за подозрительной активности. Чтобы сохранить доступ, срочно перейдите на <span class="hotspot" data-tip="Признак 2 (Фишинговый домен): адрес похож на настоящий, но содержит лишнее слово '-verify-id.xyz'. Настоящие сайты не используют такие домены.">https://t-me-verify-id.xyz/auth</span> и введите <span class="hotspot" data-tip="Признак 3 (Запрос кода): код подтверждения из СМС или приложения нужен только для входа в ваш аккаунт. Передав его, вы отдаёте профиль злоумышленнику.">код подтверждения из СМС</span>.</p>
-        <div class="hotspot-info" id="hotspot-output">Нажмите на любой выделенный фрагмент текста выше, чтобы прочитать разбор уловки.</div>
+    <div class="card">
+      <h2>Анатомия фейкового сообщения (нажмите на выделенные фразы)</h2>
+      <p>Разберём типичное сообщение, которое приходит от взломанного аккаунта знакомого:</p>
+      <div class="msg-bubble">
+        «Привет! <span class="clue-span" onclick="showClue('Обезличенное приветствие без имени: мошенники рассылают один и тот же шаблон по всему списку контактов.')">Выручи пожалуйста</span>, племянница участвует в конкурсе, не хватает 2 голосов до финала! <span class="clue-span" onclick="showClue('Давление на срочность: человеку не дают времени подумать и перезвонить другу.')">Осталось 10 минут до конца</span>, проголосуй по ссылке: <span class="clue-span" onclick="showClue('Подозрительный сторонний домен с цифрами и дефисами: на нём попросят ввести номер телефона и код входа в мессенджер.')">http://konkurs-deti24.ru/vote</span>»
+      </div>
+      <div class="clue-output" id="clueOutput">Нажмите на любую подсвеченную фразу выше, чтобы увидеть объяснение уловки.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Красные флаги (что выдаёт мошенника)</h2>
+        <ul class="clean-list">
+          <li>Просьба срочно перейти из официального приложения в сторонний мессенджер.</li>
+          <li>Ошибки или лишние символы в адресе сайта (например, замена букв).</li>
+          <li>Требование никому не рассказывать о звонке или переписке.</li>
+          <li>Просьба оплатить «небольшую комиссию» для получения выигрыша или оплаты.</li>
+          <li>Незнакомый человек просит принять перевод на вашу карту и переслать дальше.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Стоп-лист: что нельзя сообщать никому</h2>
+        <ul class="clean-list">
+          <li>Одноразовые коды из СМС и push-уведомлений (от банков, Госуслуг, мессенджеров).</li>
+          <li>Три цифры на обороте банковской карты (CVV/CVC-код) и срок её действия.</li>
+          <li>Пароли от электронной почты, социальных сетей и облачные пароли.</li>
+          <li>Фотографии паспорта, СНИЛС и банковских карт с двух сторон.</li>
+          <li>Код из QR-кода для авторизации на новом устройстве.</li>
+        </ul>
       </div>
     </div>
 
-    <div class="section-block grid-2">
-      <div class="card">
-        <span class="badge danger">Стоп-лист</span>
-        <h3>Что нельзя сообщать никому и никогда</h3>
-        <ul style="margin-top:10px; padding-left:20px; color:var(--text-muted);">
-          <li>Одноразовые коды из СМС и push-уведомлений.</li>
-          <li>Пароли от электронной почты, мессенджеров и Госуслуг.</li>
-          <li>Трёхзначный код с обратной стороны банковской карты (CVV/CVC) и её срок действия.</li>
-          <li>Фотографии паспорта, СНИЛС и банковских карт.</li>
-          <li>Коды из приложений-аутентификаторов и QR-коды для входа в аккаунт.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="badge success">Красные флаги</span>
-        <h3>Что сразу выдаёт злоумышленника</h3>
-        <ul style="margin-top:10px; padding-left:20px; color:var(--text-muted);">
-          <li>Просьба перевести разговор из официального приложения в сторонний мессенджер.</li>
-          <li>Опечатки или лишние символы в адресе сайта (например, <code>gosusIugi</code> вместо <code>gosuslugi</code>).</li>
-          <li>Требование никому не рассказывать о звонке («тайна следствия»).</li>
-          <li>Просьба перевести деньги «на безопасный счёт» или оплатить «комиссию» за выигрыш.</li>
-          <li>Необычная просьба одолжить деньги от друга с предложением перевести их на карту незнакомого человека.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="section-block">
-      <h2 class="section-title">Мифы и реальность</h2>
+    <div class="card">
+      <h2>Мифы и реальность о кибербезопасности</h2>
       <div class="grid-2">
-        <div class="card">
-          <span class="badge danger">Миф</span>
-          <p style="margin-bottom:8px;">«Если сообщение пришло с аккаунта моего друга или одноклассника, значит это точно пишет он».</p>
-          <span class="badge success">Реальность</span>
-          <p style="color:var(--text-muted);">Аккаунты часто взламывают ради рассылки по списку контактов. Всегда перезвоните другу по обычной сотовой связи, если он просит деньги или просит проголосовать по ссылке.</p>
+        <div class="sub-box">
+          <h3>Миф: «Если пишет друг в мессенджере — это точно он»</h3>
+          <p><strong>Реальность:</strong> Аккаунт друга могли взломать 5 минут назад. Любую просьбу о деньгах или переходе по ссылке проверяйте звонком.</p>
         </div>
-        <div class="card">
-          <span class="badge danger">Миф</span>
-          <p style="margin-bottom:8px;">«Я не храню на карте миллионы, поэтому мошенникам я не интересен».</p>
-          <span class="badge success">Реальность</span>
-          <p style="color:var(--text-muted);">Злоумышленникам нужны не только деньги, но и ваш аккаунт для дальнейшего обмана ваших знакомых, а также ваша банковская карта для использования в качестве транзитной (дропперство).</p>
+        <div class="sub-box">
+          <h3>Миф: «Я подросток, у меня нечего красть»</h3>
+          <p><strong>Реальность:</strong> Мошенникам нужны ваши аккаунты для рассылки спама, игровые профили или ваша банковская карта для отмывания средств (дропперство).</p>
+        </div>
+        <div class="sub-box">
+          <h3>Миф: «Хороший антивирус защитит от любого обмана»</h3>
+          <p><strong>Реальность:</strong> Антивирус блокирует вредоносные программы, но не помешает вам самостоятельно продиктовать код из СМС.</p>
+        </div>
+        <div class="sub-box">
+          <h3>Миф: «Я сразу отличу поддельный сайт от настоящего»</h3>
+          <p><strong>Реальность:</strong> Фишинговые страницы полностью копируют дизайн банков и госсервисов — проверять нужно только адресную строку.</p>
         </div>
       </div>
     </div>
 
-    <div class="section-block">
-      <h2 class="section-title">Словарь основных терминов</h2>
-      <div class="grid-3">
-        <div class="card"><h4>Фишинг</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Создание поддельных сайтов и форм входа, маскирующихся под известные сервисы для кражи логинов и паролей.</p></div>
-        <div class="card"><h4>Вишинг</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Телефонное мошенничество, при котором злоумышленники выдают себя за сотрудников банков, полиции или операторов связи.</p></div>
-        <div class="card"><h4>Смишинг</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Рассылка мошеннических СМС или сообщений в мессенджерах со вредоносными и фишинговыми ссылками.</p></div>
-        <div class="card"><h4>Дипфейк (Deepfake)</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Подделка голоса или видеоизображения человека с помощью нейросетей для обмана его близких или коллег.</p></div>
-        <div class="card"><h4>Дроппер</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Человек, через банковскую карту которого преступники выводят и обналичивают похищенные средства (влечёт уголовную ответственность).</p></div>
-        <div class="card"><h4>2FA (Двухфакторная защита)</h4><p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Дополнительный уровень защиты аккаунта, требующий помимо пароля ввести второй фактор — код из приложения или облачный пароль.</p></div>
+    <div class="card">
+      <h2>Словарь основных терминов</h2>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h3>Социальная инженерия</h3>
+          <p>Метод получения доступа к конфиденциальной информации, основанный на психологических манипуляциях, а не на техническом взломе.</p>
+        </div>
+        <div class="sub-box">
+          <h3>Фишинг</h3>
+          <p>Вид интернет-мошенничества с использованием поддельных сайтов и писем для кражи логинов, паролей и данных банковских карт.</p>
+        </div>
+        <div class="sub-box">
+          <h3>Вишинг и смишинг</h3>
+          <p>Телефонное мошенничество с помощью голосовых звонков (вишинг) или рассылки поддельных СМС-сообщений со ссылками (смишинг).</p>
+        </div>
+        <div class="sub-box">
+          <h3>Двухфакторная аутентификация (2FA)</h3>
+          <p>Двойная проверка при входе в аккаунт: помимо основного пароля требуется подтверждение через код или дополнительный облачный пароль.</p>
+        </div>
+        <div class="sub-box">
+          <h3>Дроппер</h3>
+          <p>Подставное лицо, через банковские карты которого мошенники обналичивают или переводят украденные деньги (влечёт ответственность по закону).</p>
+        </div>
+        <div class="sub-box">
+          <h3>Дипфейк</h3>
+          <p>Подделка голоса или видеоизображения человека с помощью нейросетей для обмана его знакомых и родственников.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- TAB 2: SCHEMES -->
-  <section class="tab-panel" id="tab-schemes">
-    <h2 class="section-title">Каталог актуальных схем мошенничества</h2>
-    <p class="section-desc">Используйте поиск или выберите категорию, чтобы изучить механизм обмана и правила защиты:</p>
-
-    <div class="toolbar">
-      <input type="text" class="search-input" id="scheme-search" placeholder="Поиск по схемам (например: голосование, карта, игра, QR)...">
-      <button class="filter-btn active" data-cat="all">Все</button>
-      <button class="filter-btn" data-cat="msg">Мессенджеры</button>
-      <button class="filter-btn" data-cat="games">Игры и соцсети</button>
-      <button class="filter-btn" data-cat="finance">Финансы и сайты</button>
-    </div>
-
-    <div class="grid-2" id="schemes-grid"></div>
-  </section>
-
-  <!-- TAB 3: EMERGENCY -->
-  <section class="tab-panel" id="tab-emergency">
-    <h2 class="section-title">Алгоритм действий: если вы уже попались на уловку</h2>
-    <p class="section-desc">Главное правило — не паниковать и не скрывать произошедшее от родителей. Чем быстрее предприняты шаги, тем выше шанс сохранить аккаунт и деньги.</p>
-
-    <div class="grid-3">
-      <div class="card">
-        <span class="badge danger">Первые 5 минут</span>
-        <h3>1. Блокировка и сброс сессий</h3>
-        <ul style="margin-top:10px; padding-left:18px; color:var(--text-muted);">
-          <li>Если ввели данные карты на подозрительном сайте — немедленно заблокируйте карту в приложении банка или по звонку на горячую линию.</li>
-          <li>Если перешли по фишинговой ссылке для входа в мессенджер — откройте <em>Настройки → Устройства (Активные сессии)</em> и нажмите «Завершить все другие сеансы».</li>
-        </ul>
+  <section class="tab-pane" id="tab-schemes">
+    <div class="card">
+      <h2>Каталог популярных схем мошенничества</h2>
+      <p style="margin-bottom:14px;">Используйте поиск или выберите категорию, чтобы изучить механизм обмана и способы защиты.</p>
+      <div class="filter-bar">
+        <input type="text" id="schemeSearch" class="search-input" placeholder="Поиск по схемам (например: СМС, карта, QR)...">
+        <button class="filter-btn active" data-cat="all">Все (10)</button>
+        <button class="filter-btn" data-cat="messengers">Мессенджеры</button>
+        <button class="filter-btn" data-cat="games">Игры и соцсети</button>
+        <button class="filter-btn" data-cat="finance">Финансы и сайты</button>
       </div>
-      <div class="card">
-        <span class="badge">В течение 30 минут</span>
-        <h3>2. Смена паролей и защита входа</h3>
-        <ul style="margin-top:10px; padding-left:18px; color:var(--text-muted);">
-          <li>Смените пароли от взломанного сервиса, электронной почты и портала Госуслуг.</li>
-          <li>Обязательно включите двухфакторную аутентификацию (облачный пароль).</li>
-          <li>Предупредите друзей и родных в другом чате, чтобы они не переводили деньги, если мошенники начнут рассылку от вашего имени.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="badge success">В течение суток</span>
-        <h3>3. Фиксация и обращение в службы</h3>
-        <ul style="margin-top:10px; padding-left:18px; color:var(--text-muted);">
-          <li>Сделайте скриншоты переписки, чеков перевода и номера/аккаунта злоумышленника.</li>
-          <li>Вместе с родителями обратитесь в отделение банка для оспаривания операции и подайте заявление в полицию (единый номер вызова экстренных служб — <strong>112</strong>).</li>
-        </ul>
-      </div>
+      <div class="grid-2" id="schemesContainer"></div>
     </div>
   </section>
 
-  <!-- TAB 4: TRAINER -->
-  <section class="tab-panel" id="tab-trainer">
-    <div class="section-block card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <span class="badge">Практикум 1</span>
-          <h3>Симулятор сообщений «Распознай обман»</h3>
+  <!-- TAB 3: EMERGENCY HELP -->
+  <section class="tab-pane" id="tab-help">
+    <div class="card">
+      <h2>Алгоритм действий: что делать, если вы уже попались</h2>
+      <p style="margin-bottom:16px;">Главное правило — не паниковать и не пытаться скрыть ситуацию от родителей. Счёт идёт на минуты.</p>
+
+      <div class="grid-3">
+        <div class="sub-box">
+          <span class="badge">Шаг 1 • Первые 5 минут</span>
+          <h3>Блокировка доступа</h3>
+          <ul class="clean-list">
+            <li>Если назвали данные карты или перевели деньги — немедленно заблокируйте карту в приложении банка или по номеру на обороте карты.</li>
+            <li>Если перешли по ссылке и ввели код от мессенджера — зайдите в «Настройки → Устройства» и нажмите «Завершить все другие сеансы».</li>
+          </ul>
         </div>
-        <div id="sim-progress" style="color:var(--text-muted); font-size:0.9rem;">Вопрос 1 из 10</div>
+
+        <div class="sub-box">
+          <span class="badge">Шаг 2 • В течение 30 минут</span>
+          <h3>Смена паролей и 2FA</h3>
+          <ul class="clean-list">
+            <li>Смените пароль от электронной почты, аккаунта Госуслуг и социальных сетей на новый сложный пароль.</li>
+            <li>Установите облачный пароль (двухфакторную аутентификацию), чтобы злоумышленники не могли войти повторно.</li>
+          </ul>
+        </div>
+
+        <div class="sub-box">
+          <span class="badge">Шаг 3 • В течение суток</span>
+          <h3>Фиксация и обращение</h3>
+          <ul class="clean-list">
+            <li>Предупредите друзей и родственников в другом чате, что ваш аккаунт взломан и от вашего имени могут просить деньги.</li>
+            <li>Сохраните скриншоты переписки, чеки переводов и номера телефонов, после чего вместе с родителями обратитесь в банк и полицию (112).</li>
+          </ul>
+        </div>
       </div>
-      <div class="chat-bubble" id="sim-text"></div>
-      <div class="sim-actions" id="sim-buttons">
-        <button class="btn" id="btn-scam">Это мошенники</button>
-        <button class="btn-outline" id="btn-safe">Безопасно</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: PRACTICE & TOOLS -->
+  <section class="tab-pane" id="tab-practice">
+    <div class="grid-2">
+      <!-- Simulator 1 -->
+      <div class="card">
+        <h2>Тренажёр 1: Распознай обман</h2>
+        <p>Прочитайте сообщение и определите, безопасно ли оно или это уловка мошенников (вопросы перемешиваются случайно).</p>
+        <div class="sim-box">
+          <div style="font-size:0.85rem; color:var(--text-muted);" id="simCounter">Вопрос 1 из 12</div>
+          <p style="margin:10px 0; font-weight:500;" id="simQuestion"></p>
+          <div class="sim-actions" id="simBtns">
+            <button class="btn-success" onclick="answerSim(false)">Безопасно</button>
+            <button class="btn-danger" onclick="answerSim(true)">Это мошенники</button>
+          </div>
+          <div class="feedback" id="simFeedback"></div>
+          <div style="margin-top:12px;">
+            <button class="btn-primary" id="simNextBtn" style="display:none;" onclick="nextSim()">Следующий вопрос</button>
+            <button class="icon-btn" onclick="initSim()">Перемешать заново</button>
+          </div>
+        </div>
       </div>
-      <div class="feedback" id="sim-feedback"></div>
-      <div style="margin-top:12px;">
-        <button class="btn" id="sim-next" style="display:none;">Следующий вопрос</button>
-        <button class="btn-outline" id="sim-restart" style="display:none;">Пройти заново (перемешать)</button>
+
+      <!-- Simulator 2 -->
+      <div class="card">
+        <h2>Тренажёр 2: Найди официальный сайт</h2>
+        <p>Выберите настоящий адрес официального сервиса, а не фишинговую подделку.</p>
+        <div class="sim-box">
+          <div style="font-size:0.85rem; color:var(--text-muted);" id="domCounter">Раунд 1 из 10</div>
+          <p style="margin:10px 0;">Какой из двух адресов является подлинным?</p>
+          <div class="sim-actions" id="domBtns"></div>
+          <div class="feedback" id="domFeedback"></div>
+          <div style="margin-top:12px;">
+            <button class="btn-primary" id="domNextBtn" style="display:none;" onclick="nextDom()">Следующая пара</button>
+            <button class="icon-btn" onclick="initDom()">Перемешать заново</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="section-block card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div>
-          <span class="badge">Практикум 2</span>
-          <h3>Детектор ссылок: выберите официальный адрес сайта</h3>
-        </div>
-        <div id="dom-progress" style="color:var(--text-muted); font-size:0.9rem;">Раунд 1 из 8</div>
-      </div>
-      <div class="domain-pair" id="dom-options"></div>
-      <div class="feedback" id="dom-feedback"></div>
-      <div style="margin-top:12px;">
-        <button class="btn" id="dom-next" style="display:none;">Следующая пара</button>
-        <button class="btn-outline" id="dom-restart" style="display:none;">Начать заново (перемешать)</button>
-      </div>
-    </div>
-
-    <div class="section-block card">
-      <span class="badge">Инструмент</span>
-      <h3>Анализатор стойкости и генератор паролей</h3>
-      <p style="color:var(--text-muted); margin:6px 0 12px;">Проверка выполняется локально в вашем браузере и никуда не отправляется. Попробуйте ввести свой пароль или сгенерировать новый.</p>
+    <!-- Password Tool + Easter Egg -->
+    <div class="card">
+      <h2>Инструмент: Анализатор и генератор надёжных паролей</h2>
+      <p style="margin-bottom:12px;">Проверьте стойкость пароля локально в браузере (данные никуда не отправляются) или сгенерируйте надёжный вариант в один клик.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input type="text" class="search-input" id="pass-input" placeholder="Введите пароль для проверки...">
-        <button class="btn" id="pass-gen">Сгенерировать надёжный</button>
+        <input type="text" id="pwdInput" class="text-input" style="max-width:380px;" placeholder="Введите пароль для проверки..." oninput="checkPassword()">
+        <button class="btn-primary" onclick="generatePassword()">Сгенерировать надёжный пароль</button>
+        <button class="icon-btn" onclick="copyPassword()">Скопировать</button>
       </div>
-      <div class="meter"><div class="meter-fill" id="pass-bar"></div></div>
-      <div id="pass-result" style="font-size:0.92rem; color:var(--text-muted);">Ожидание ввода...</div>
+      <div class="meter-bar"><div class="meter-fill" id="pwdMeter"></div></div>
+      <div id="pwdResult" style="font-size:0.93rem; color:var(--text-muted);">Введите пароль, чтобы увидеть оценку сложности и примерное время подбора.</div>
     </div>
   </section>
-
 </main>
 
+<!-- QR Modal -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px;">Открыть сайт на смартфоне</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Отсканируйте QR-код камерой телефона для быстрого перехода на GitHub Pages</p>
+    <div id="qrBox" style="background:#fff; padding:12px; border-radius:10px; display:inline-block; margin-bottom:14px;">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://xoilocks.github.io/cybershield/" alt="QR-код сайта" width="180" height="180">
+    </div>
+    <div style="font-size:0.82rem; color:var(--accent); margin-bottom:14px; word-break:break-all;">https://xoilocks.github.io/cybershield/</div>
+    <button class="btn-primary" onclick="document.getElementById('qrModal').classList.remove('open')">Закрыть</button>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
 <footer>
-  <div class="container footer-flex">
-    <div>Проект «КиберЩит» • Информатика, 9 класс • МАОУ «СОШ № 112»</div>
-    <div>Экстренная помощь: <strong>112</strong> • <a href="#" style="color:var(--accent); text-decoration:none;">Наверх ↑</a></div>
+  <div class="container footer-inner">
+    <div>Проект «КиберЩит» • МАОУ «СОШ № 112», 9 «Б» класс • Единый номер экстренных служб: 112</div>
+    <button class="icon-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">Наверх ↑</button>
   </div>
 </footer>
 
 <script>
-  // Binary background animation
-  const canvas = document.getElementById('binary-canvas');
-  const ctx = canvas.getContext('2d');
-  function resizeCanvas() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-  const cols = Math.floor(window.innerWidth / 22);
-  const drops = Array(cols).fill(1);
-  setInterval(() => {
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.15)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#3b82f6';
-    ctx.fillStyle = accentColor;
-    ctx.font = '14px monospace';
-    for (let i = 0; i < drops.length; i++) {
-      const text = Math.random() > 0.5 ? '1' : '0';
-      ctx.fillText(text, i * 22, drops[i] * 20);
-      if (drops[i] * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
-      drops[i]++;
-    }
-  }, 85);
+  const schemesData = [{"cat": "messengers", "tag": "Мессенджеры", "title": "Взлом через фейковое голосование", "desc": "Знакомый присылает ссылку: «Проголосуй за мою племянницу в конкурсе». На сайте просят ввести номер телефона и код из СМС или отсканировать QR-код.", "signs": "Просьба ввести код входа в мессенджер на стороннем сайте; необычная манера общения друга.", "protect": "Никогда не вводите коды из СМС на посторонних ресурсах. Включите облачный пароль (2FA) в настройках мессенджера."}, {"cat": "messengers", "tag": "Мессенджеры", "title": "Дипфейк-кружок или голосовое от друга", "desc": "С взломанного аккаунта знакомого приходит голосовое сообщение или видеокружок с просьбой срочно перевести деньги в долг.", "signs": "Неестественная мимика, обрыв фраз, отказ созвониться по обычной мобильной связи.", "protect": "Позвоните человеку по обычному телефону или задайте контрольный вопрос, ответ на который знаете только вы двое."}, {"cat": "messengers", "tag": "Мессенджеры", "title": "Ложный аккаунт директора или учителя", "desc": "В мессенджер пишет человек с именем и фото руководителя школы или завуча, предупреждая о «проверке из ведомства» и звонке «куратора».", "signs": "Требование полной секретности, запугивание, переход разговора к «сотруднику спецслужб».", "protect": "Положите трубку и лично уточните информацию у классного руководителя или родителей."}, {"cat": "games", "tag": "Игры и соцсети", "title": "Бесплатная игровая валюта и редкие скины", "desc": "В чатах или видео предлагают получить бесплатную игровую валюту, боевой пропуск или редкие внутриигровые предметы за ввод логина и пароля.", "signs": "Обещание бесплатных платных бонусов; сайт-генератор с чужим доменом.", "protect": "Покупайте внутриигровые ценности только через официальный магазин игры и никогда не передавайте данные входа."}, {"cat": "games", "tag": "Игры и соцсети", "title": "Обмен аккаунтами и фейковый гарант", "desc": "При попытке обменяться или продать игровой профиль покупатель настаивает на сделке через «проверенного гаранта» в мессенджере.", "signs": "Отказ от официальных площадок; давление и поддельные отзывы.", "protect": "Не проводите сделки через незнакомых посредников в чатах — после смены почты аккаунт украдут."}, {"cat": "games", "tag": "Игры и соцсети", "title": "Вредоносные моды и читы", "desc": "Под видом бесплатного улучшения графики или приватного сервера распространяется архив с программой-стилером.", "signs": "Требование отключить антивирус при установке; запуск файла с расширением .exe или .bat.", "protect": "Скачивайте дополнения только из официальных мастерских и не отключайте защитник системы."}, {"cat": "finance", "tag": "Финансы и сайты", "title": "Фишинговая ссылка на оплату доставки", "desc": "При продаже или покупке вещи на доске объявлений собеседник просит перейти в мессенджер и присылает ссылку для «получения оплаты» или «оформления курьера».", "signs": "Перевод общения из встроенного чата площадки в мессенджер; просьба ввести баланс карты и CVV-код.", "protect": "Оформляйте доставку и оплату исключительно внутри официального приложения площадки."}, {"cat": "finance", "tag": "Финансы и сайты", "title": "Звонок из «службы безопасности» или «оператора»", "desc": "Незнакомец сообщает, что заканчивается срок действия сим-карты, оформляется кредит или взломан личный кабинет Госуслуг, и просит продиктовать код из СМС.", "signs": "Искусственная паника, запрет класть трубку, упоминание «безопасного счёта».", "protect": "Сим-карты бессрочны, а «безопасных счетов» не существует. Сразу завершите вызов."}, {"cat": "finance", "tag": "Финансы и сайты", "title": "Поддельные QR-коды в общественных местах", "desc": "На остановках, в подъездах или на парковках клеят объявления с QR-кодом, ведущим на фишинговый сайт сбора данных или оплаты.", "signs": "Наклейка поверх основного объявления; сокращённая или странная ссылка после сканирования.", "protect": "Всегда проверяйте адрес сайта в браузере перед вводом любых данных по QR-коду."}, {"cat": "finance", "tag": "Финансы и сайты", "title": "Фейковые розыгрыши от известных брендов", "desc": "Реклама обещает крупный денежный приз или смартфон за прохождение опроса, но для «вывода» требует оплатить небольшую комиссию или налог.", "signs": "Требование заплатить свои деньги, чтобы получить выигрыш.", "protect": "Настоящие организаторы конкурсов никогда не просят оплачивать комиссию за перевод приза."}];
+  const simDataRaw = [{"text": "Привет! Моя сестра участвует в городском конкурсе рисунков, не хватает 3 голосов до победы. Проголосуй пожалуйста по ссылке: http://golos-konkurs24.ru/vote", "scam": true, "why": "Классическая схема угона аккаунта через фейковое голосование и сторонний домен."}, {"text": "Код подтверждения входа: 482910. Никому не сообщайте этот код, даже если его спрашивают сотрудники банка или поддержки.", "scam": false, "why": "Это стандартное системное уведомление с предупреждением безопасности — само по себе оно безопасно, если вы сами запрашивали вход."}, {"text": "Ваш номер телефона будет заблокирован через 2 часа в связи с истечением срока договора. Для продления продиктуйте код из СМС оператору.", "scam": true, "why": "Договоры на сим-карты не имеют срока действия, а операторы никогда не спрашивают коды из СМС."}, {"text": "Мам, я разбил телефон, пишу с номера друга. Срочно переведи 4500 руб. на эту карту, вечером всё объясню, не звони.", "scam": true, "why": "Манипуляция на панике и срочности с просьбой не перезванивать — типичный обман."}, {"text": "Уведомление от школы: завтра первый урок переносится на 8:30 в кабинет 204. Подробности в электронном дневнике.", "scam": false, "why": "Обычное информационное сообщение без подозрительных ссылок и запроса личных данных."}, {"text": "Поздравляем! Вы выиграли сертификат на 10 000 единиц игровой валюты! Чтобы забрать приз, авторизуйтесь через свой профиль по ссылке.", "scam": true, "why": "Фишинговая ловушка для кражи логина и пароля от игрового аккаунта."}, {"text": "Служба безопасности банка: зафиксирована попытка перевода 15 000 руб. Для отмены операции срочно переведите средства на резервный безопасный счёт.", "scam": true, "why": "Никаких «безопасных счетов» не существует — это попытка заставить вас самим перевести деньги мошенникам."}, {"text": "Для получения посылки на почте перейдите по ссылке и введите данные банковской карты для оплаты таможенного сбора 49 рублей.", "scam": true, "why": "Фишинговый сайт для кражи реквизитов карты под предлогом мелкой оплаты."}, {"text": "Напоминаем о записи на приём к врачу завтра в 14:15. При необходимости отмены воспользуйтесь официальным порталом Госуслуг.", "scam": false, "why": "Информационное напоминание без подозрительных ссылок и требований ввести коды."}, {"text": "Привет! Скинь пожалуйста свой CVV-код с обратной стороны карты, мне нужно проверить, проходит ли перевод на твой банк.", "scam": true, "why": "Для перевода денег нужен только номер карты или телефона. CVV-код спрашивают только мошенники."}, {"text": "Обнаружен вход в ваш аккаунт с нового устройства (г. Москва). Если это были не вы, завершите все сессии в разделе Настройки — Устройства.", "scam": false, "why": "Корректное предупреждение безопасности: оно не просит переходить по внешней ссылке, а направляет в настройки самого приложения."}, {"text": "Заработок для школьников от 3000 руб. в день! Нужно просто принимать переводы на свою карту и отправлять дальше за 10% комиссии.", "scam": true, "why": "Это вербовка в дропперы — соучастие в отмывании украденных денег, за которое грозит уголовная ответственность."}];
+  const domDataRaw = [{"real": "gosuslugi.ru", "fake": "gosusIugi-lk.ru", "hint": "В поддельном домене буква l заменена на заглавную I и добавлено лишнее слово -lk."}, {"real": "sberbank.ru", "fake": "sber-online-pay.ru", "hint": "Официальный домен банка — sberbank.ru, сторонние домены с дефисами создают мошенники."}, {"real": "vk.com", "fake": "vk-id-security.com", "hint": "Официальные сервисы ВКонтакте работают на домене vk.com или id.vk.com."}, {"real": "telegram.org", "fake": "telegraam-support.org", "hint": "В фейковом адресе добавлена лишняя буква 'a' (telegraam)."}, {"real": "avito.ru", "fake": "avito-delivery24.ru", "hint": "Доставка Авито оформляется только внутри avito.ru, без отдельных сайтов с цифрами."}, {"real": "nalog.gov.ru", "fake": "nalog-oplata-rf.ru", "hint": "Все государственные порталы РФ находятся в зоне .gov.ru."}, {"real": "yandex.ru", "fake": "yandex-bonus-prize.ru", "hint": "Официальный домен — yandex.ru, сайты с приписками bonus-prize создаются для фишинга."}, {"real": "tbank.ru", "fake": "t-bank-verify.ru", "hint": "Настоящий сайт банка — tbank.ru, без дополнительных слов verify."}, {"real": "ozon.ru", "fake": "ozon-kupon-free.ru", "hint": "Акции маркетплейса проходят только на официальном домене ozon.ru."}, {"real": "mos.ru", "fake": "mos-uslugi-info.ru", "hint": "Официальный портал Москвы — короткий адрес mos.ru."}];
 
-  // Toast helper
   function showToast(msg) {
-    const t = document.getElementById('toast');
+    const t = document.getElementById('toastMsg');
     t.textContent = msg;
     t.style.display = 'block';
     setTimeout(() => { t.style.display = 'none'; }, 3500);
   }
 
+  // Theme & Accent
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  document.getElementById('settingsToggle').addEventListener('click', () => {
+    document.getElementById('settingsPanel').classList.toggle('open');
+  });
+
+  document.getElementById('qrOpenBtn').addEventListener('click', () => {
+    document.getElementById('qrModal').classList.add('open');
+  });
+
+  function setAccent(accent) {
+    document.documentElement.setAttribute('data-accent', accent);
+    if (accent === 'cyberpunk') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('cpSecretBtn').style.display = 'inline-block';
+    }
+    document.querySelectorAll('.accent-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-accent') === accent);
+    });
+  }
+
+  document.querySelectorAll('.accent-btn').forEach(btn => {
+    btn.addEventListener('click', () => setAccent(btn.getAttribute('data-accent')));
+  });
+
   // Tabs
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  }
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    });
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
   });
 
-  // Theme & Settings
-  const themeBtn = document.getElementById('theme-toggle');
-  themeBtn.addEventListener('click', () => {
-    const isDark = document.body.dataset.theme === 'dark';
-    document.body.dataset.theme = isDark ? 'light' : 'dark';
-    themeBtn.textContent = isDark ? 'Тема: Светлая' : 'Тема: Тёмная';
-  });
-
-  const drawer = document.getElementById('settings-drawer');
-  document.getElementById('settings-open').addEventListener('click', () => drawer.classList.toggle('open'));
-
-  function setAccent(val) {
-    document.body.dataset.accent = val;
-    if (val === 'cyberpunk') document.body.dataset.theme = 'dark';
-    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.val === val));
+  // Clue anatomy
+  function showClue(text) {
+    const out = document.getElementById('clueOutput');
+    out.textContent = text;
+    out.style.borderColor = 'var(--danger)';
   }
-  document.querySelectorAll('.swatch').forEach(s => {
-    s.addEventListener('click', () => setAccent(s.dataset.val));
-  });
-  document.querySelectorAll('[data-fontval]').forEach(b => {
-    b.addEventListener('click', () => { document.body.dataset.font = b.dataset.fontval; });
-  });
 
-  // QR Modal
-  const qrModal = document.getElementById('qr-modal');
-  document.getElementById('qr-open').addEventListener('click', () => qrModal.classList.add('open'));
-  document.getElementById('qr-close').addEventListener('click', () => qrModal.classList.remove('open'));
-
-  // Hotspots
-  document.querySelectorAll('.hotspot').forEach(h => {
-    h.addEventListener('click', () => {
-      document.getElementById('hotspot-output').textContent = h.dataset.tip;
-    });
-  });
-
-  // Schemes Data (10 items, neutral game currency wording)
-  const schemes = [
-    { cat: 'msg', title: '«Проголосуй за племянницу в конкурсе»', desc: 'Сообщение со взломанного аккаунта знакомого с просьбой поддержать ребёнка в детском конкурсе по ссылке.', fix: 'Сайт попросит ввести номер телефона и код из СМС для входа в мессенджер. Перезвоните другу лично, прежде чем переходить по ссылке.' },
-    { cat: 'games', title: 'Бесплатная игровая валюта и редкие скины', desc: 'Реклама генераторов внутриигровых ценностей или «раздачи» от имени популярных блогеров в обмен на авторизацию.', fix: 'Никаких бесплатных генераторов игровой валюты не существует. Ввод логина и пароля на стороннем сайте приводит к мгновенной краже игрового профиля.' },
-    { cat: 'msg', title: 'Звонок из «службы безопасности» или ведомств', desc: 'Незнакомцы сообщают о попытке оформления кредита или взломе Госуслуг и требуют перевести деньги на «безопасный счёт».', fix: 'Сотрудники банков и правоохранительных органов никогда не просят переводить средства и не запрашивают коды из СМС. Сразу положите трубку.' },
-    { cat: 'finance', title: 'Фейковая оплата доставки или возврат средств', desc: 'При покупке или продаже вещей на доске объявлений «покупатель» присылает ссылку для получения оплаты или оформления курьера.', fix: 'Ведите переписку и оплату только внутри официального приложения площадки. Для получения перевода нужен только номер карты, но не CVV-код и не баланс.' },
-    { cat: 'msg', title: 'Фейковый аккаунт директора школы или учителя', desc: 'В мессенджере пишет человек с фото и именем педагога, предупреждая о «срочной проверке» и звонке куратора.', fix: 'Проверьте скрытый номер телефона и уточните информацию у классного руководителя лично или в официальном школьном чате.' },
-    { cat: 'finance', title: 'Поддельные QR-коды в общественных местах', desc: 'Наклейки с QR-кодами на парковках, самокатах или объявлениях о выплатах, ведущие на фишинговые страницы оплаты.', fix: 'Перед вводом данных проверяйте доменное имя сайта, которое открылось после сканирования кода.' },
-    { cat: 'games', title: 'Обман при обмене внутриигровыми предметами', desc: 'Предложение провести обмен через «проверенного гаранта» или переход по сокращённой ссылке для подтверждения сделки.', fix: 'Используйте только встроенные механизмы обмена внутри самой игры без перехода на внешние ресурсы.' },
-    { cat: 'finance', title: 'Предложение лёгкого заработка «дроппером»', desc: 'В соцсетях предлагают процент за приём и перевод денег через вашу банковскую карту («помощь криптобирже или магазину»).', fix: 'Через карту проводят похищенные у других людей средства. Передача карты третьим лицам ведёт к блокировке счетов и уголовной ответственности.' },
-    { cat: 'msg', title: '«Посмотри, это ты на фото?» (вредоносный файл)', desc: 'Сообщение от незнакомца или взломанного контакта с файлом формата .apk, замаскированным под фотографию или видео.', fix: 'Фотографии никогда не имеют расширение .apk. Установка такого файла даёт мошенникам полный удалённый доступ к вашему смартфону.' },
-    { cat: 'games', title: 'Фейковые розыгрыши премиум-подписок', desc: 'Рассылка о подарке платной подписки на мессенджер или музыкальный сервис с кнопкой «Активировать подарок».', fix: 'Подписки дарятся только внутри официального интерфейса приложения без перехода на сторонние домены.' }
-  ];
-
-  const schemesGrid = document.getElementById('schemes-grid');
-  let activeCat = 'all';
+  // Schemes Filter & Search
+  let currentCat = 'all';
   function renderSchemes() {
-    const q = document.getElementById('scheme-search').value.toLowerCase();
-    schemesGrid.innerHTML = '';
-    schemes.filter(s => (activeCat === 'all' || s.cat === activeCat) &&
-      (s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
-    ).forEach(s => {
-      const div = document.createElement('div');
-      div.className = 'card';
-      div.innerHTML = `<span class="badge">${s.cat === 'msg' ? 'Мессенджеры' : s.cat === 'games' ? 'Игры и соцсети' : 'Финансы и сайты'}</span>
-        <h3 style="margin-bottom:8px;">${s.title}</h3>
-        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:10px;">${s.desc}</p>
-        <div style="font-size:0.88rem; border-top:1px solid var(--border); padding-top:8px;"><strong>Как защититься:</strong> ${s.fix}</div>`;
-      schemesGrid.appendChild(div);
+    const query = document.getElementById('schemeSearch').value.toLowerCase();
+    const box = document.getElementById('schemesContainer');
+    const filtered = schemesData.filter(item => {
+      const matchCat = currentCat === 'all' || item.cat === currentCat;
+      const matchText = item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query) || item.protect.toLowerCase().includes(query);
+      return matchCat && matchText;
     });
+    box.innerHTML = filtered.map(s => `
+      <div class="sub-box">
+        <span class="badge">${s.tag}</span>
+        <h3>${s.title}</h3>
+        <p style="margin-bottom:8px; font-size:0.93rem;">${s.desc}</p>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;"><strong>Признаки:</strong> ${s.signs}</p>
+        <p style="font-size:0.88rem; color:var(--success);"><strong>Защита:</strong> ${s.protect}</p>
+      </div>
+    `).join('');
   }
-  renderSchemes();
-  document.getElementById('scheme-search').addEventListener('input', renderSchemes);
+
+  document.getElementById('schemeSearch').addEventListener('input', renderSchemes);
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCat = btn.dataset.cat;
+      currentCat = btn.getAttribute('data-cat');
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderSchemes();
     });
   });
 
   // Shuffle helper
   function shuffle(arr) {
-    return [...arr].sort(() => Math.random() - 0.5);
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
-  // Simulator 1: Messages
-  const simQuestions = [
-    { text: '«Привет! Проголосуй пожалуйста за мою младшую сестру в конкурсе рисунков, не хватает 3 голосов: http://konkurs-deti-vote.ru»', scam: true, exp: 'Классическая схема угона аккаунта через поддельную страницу голосования.' },
-    { text: '«Ваш заказ №48291 готов к выдаче в пункте выдачи. Срок хранения — до 18:00 воскресенья. Код получения доступен в официальном приложении маркетплейса.»', scam: false, exp: 'Безопасное уведомление: нет подозрительных ссылок и просьб сообщить коды из СМС.' },
-    { text: '«Служба безопасности банка: зафиксирована попытка перевода 15 000 руб. Для отмены операции назовите код из СМС-сообщения.»', scam: true, exp: 'Сотрудники банка никогда не спрашивают коды из СМС.' },
-    { text: '«Поздравляем! Вы выиграли 5 000 единиц игровой валюты! Введите логин и пароль от аккаунта на сайте free-bonus-game.xyz, чтобы забрать приз.»', scam: true, exp: 'Фишинговый сайт для кражи игрового профиля под предлогом бесплатного бонуса.' },
-    { text: '«Напоминаем, что завтра в 10:00 состоится школьная олимпиада по информатике в кабинете № 24. Возьмите с собой сменную обувь и ручку.»', scam: false, exp: 'Обычное информационное сообщение без ссылок и запроса личных данных.' },
-    { text: '«Посмотри, это ты на видео? Файл: video_2026.apk (14 МБ)»', scam: true, exp: 'Файл с расширением .apk — это установочный пакет приложения Android (вирус), а не видеозапись.' },
-    { text: '«Привет! У меня заблокировали карту, срочно переведи 2 000 руб. вот по этому номеру карты незнакомого человека, завтра утром обязательно верну!»', scam: true, exp: 'Аккаунт друга взломан: мошенники всегда просят перевод на чужие реквизиты и давят на срочность.' },
-    { text: '«Вы получили подарочную подписку Premium! Чтобы активировать её, перейдите по ссылке tg-gift-activate.online и подтвердите номер телефона.»', scam: true, exp: 'Поддельный домен для перехвата сессии мессенджера.' },
-    { text: '«Вход в ваш аккаунт выполнен с нового устройства. Если это были не вы, откройте настройки безопасности в официальном приложении и завершите сеанс.»', scam: false, exp: 'Корректное системное предупреждение, не содержащее сторонних ссылок.' },
-    { text: '«Предлагаем подработку для школьников: нужно просто принимать переводы на свою карту и отправлять дальше за 10% комиссии.»', scam: true, exp: 'Это вербовка дропперов для отмывания украденных денег — грозит уголовной ответственностью.' }
-  ];
-
-  let simDeck = [], simIdx = 0, simScore = 0;
+  // Simulator 1
+  let simQueue = [], simIdx = 0, simScore = 0;
   function initSim() {
-    simDeck = shuffle(simQuestions);
-    simIdx = 0; simScore = 0;
-    document.getElementById('sim-restart').style.display = 'none';
-    document.getElementById('sim-buttons').style.display = 'flex';
-    loadSim();
+    simQueue = shuffle(simDataRaw);
+    simIdx = 0;
+    simScore = 0;
+    renderSim();
   }
-  function loadSim() {
-    const q = simDeck[simIdx];
-    document.getElementById('sim-progress').textContent = `Вопрос ${simIdx + 1} из ${simDeck.length}`;
-    document.getElementById('sim-text').textContent = q.text;
-    const fb = document.getElementById('sim-feedback');
-    fb.className = 'feedback'; fb.style.display = 'none';
-    document.getElementById('sim-next').style.display = 'none';
-    document.getElementById('btn-scam').disabled = false;
-    document.getElementById('btn-safe').disabled = false;
-  }
-  function answerSim(userSaysScam) {
-    const q = simDeck[simIdx];
-    const correct = userSaysScam === q.scam;
-    if (correct) simScore++;
-    const fb = document.getElementById('sim-feedback');
-    fb.textContent = (correct ? 'Верно! ' : 'Ошибка! ') + q.exp;
-    fb.className = 'feedback ' + (correct ? 'ok' : 'err');
-    fb.style.display = 'block';
-    document.getElementById('btn-scam').disabled = true;
-    document.getElementById('btn-safe').disabled = true;
-    if (simIdx < simDeck.length - 1) {
-      document.getElementById('sim-next').style.display = 'inline-block';
-    } else {
-      document.getElementById('sim-progress').textContent = `Итог: ${simScore} из ${simDeck.length}`;
-      document.getElementById('sim-restart').style.display = 'inline-block';
-    }
-  }
-  document.getElementById('btn-scam').addEventListener('click', () => answerSim(true));
-  document.getElementById('btn-safe').addEventListener('click', () => answerSim(false));
-  document.getElementById('sim-next').addEventListener('click', () => { simIdx++; loadSim(); });
-  document.getElementById('sim-restart').addEventListener('click', initSim);
-  initSim();
 
-  // Simulator 2: Domains
-  const domainPairs = [
-    { real: 'gosuslugi.ru', fake: 'gosusIugi-lk.ru', tip: 'В поддельном адресе вместо строчной буквы «l» стоит заглавная «I» и добавлено «-lk».' },
-    { real: 'sberbank.ru', fake: 'sberbank-bonus-2026.ru', tip: 'Официальный сайт банка не создаёт отдельных доменов для раздачи бонусов.' },
-    { real: 'vk.com', fake: 'vk-id-security.com', tip: 'Настоящая авторизация ВКонтакте проходит только на основном домене vk.com или id.vk.com.' },
-    { real: 'telegram.org', fake: 'telegram-web-auth.org', tip: 'Официальный веб-клиент находится на web.telegram.org, а не на стороннем домене с дефисами.' },
-    { real: 'yandex.ru', fake: 'yandex-pay-refund.ru', tip: 'Все сервисы Яндекса работают на поддоменах основного домена yandex.ru.' },
-    { real: 'ozon.ru', fake: 'ozon-delivery-order.ru', tip: 'Оплата и отслеживание заказов происходят только на ozon.ru.' },
-    { real: 'tbank.ru', fake: 't-bank-verify.ru', tip: 'Официальный домен Т-Банка — tbank.ru без лишних слов.' },
-    { real: 'roblox.com', fake: 'robIox-free-items.com', tip: 'Подмена буквы «l» на «I» и обещание бесплатных предметов — классический фишинг.' }
-  ];
-
-  let domDeck = [], domIdx = 0, domScore = 0;
-  function initDom() {
-    domDeck = shuffle(domainPairs);
-    domIdx = 0; domScore = 0;
-    document.getElementById('dom-restart').style.display = 'none';
-    loadDom();
-  }
-  function loadDom() {
-    const item = domDeck[domIdx];
-    document.getElementById('dom-progress').textContent = `Раунд ${domIdx + 1} из ${domDeck.length}`;
-    const fb = document.getElementById('dom-feedback');
+  function renderSim() {
+    const fb = document.getElementById('simFeedback');
+    const nextBtn = document.getElementById('simNextBtn');
+    const btns = document.getElementById('simBtns');
+    fb.className = 'feedback';
     fb.style.display = 'none';
-    document.getElementById('dom-next').style.display = 'none';
-    const opts = shuffle([{ url: item.real, ok: true }, { url: item.fake, ok: false }]);
-    const box = document.getElementById('dom-options');
-    box.innerHTML = '';
-    opts.forEach(o => {
-      const btn = document.createElement('div');
-      btn.className = 'domain-card';
-      btn.textContent = o.url;
-      btn.addEventListener('click', () => {
-        if (fb.style.display === 'block') return;
-        if (o.ok) domScore++;
-        fb.textContent = (o.ok ? 'Правильно! ' : 'Неверно! ') + item.tip;
-        fb.className = 'feedback ' + (o.ok ? 'ok' : 'err');
-        fb.style.display = 'block';
-        if (domIdx < domDeck.length - 1) {
-          document.getElementById('dom-next').style.display = 'inline-block';
-        } else {
-          document.getElementById('dom-progress').textContent = `Итог: ${domScore} из ${domDeck.length}`;
-          document.getElementById('dom-restart').style.display = 'inline-block';
-        }
-      });
-      box.appendChild(btn);
-    });
-  }
-  document.getElementById('dom-next').addEventListener('click', () => { domIdx++; loadDom(); });
-  document.getElementById('dom-restart').addEventListener('click', initDom);
-  initDom();
+    nextBtn.style.display = 'none';
 
-  // Password Analyzer + Cyberpunk Easter Egg
-  const passInput = document.getElementById('pass-input');
-  const passBar = document.getElementById('pass-bar');
-  const passResult = document.getElementById('pass-result');
-
-  function checkPassword(val) {
-    if (val.trim().toLowerCase() === 'cyberpunk') {
-      document.getElementById('cp-swatch').style.display = 'block';
-      setAccent('cyberpunk');
-      showToast('SYSTEM OVERRIDE // Активирована тема Cyberpunk 2077');
-    }
-    if (!val) {
-      passBar.style.width = '0%';
-      passResult.textContent = 'Ожидание ввода...';
+    if (simIdx >= simQueue.length) {
+      document.getElementById('simCounter').textContent = 'Тренажёр завершён';
+      document.getElementById('simQuestion').textContent = `Ваш результат: ${simScore} из ${simQueue.length} правильных ответов.`;
+      btns.style.display = 'none';
       return;
     }
+
+    btns.style.display = 'flex';
+    document.getElementById('simCounter').textContent = `Вопрос ${simIdx + 1} из ${simQueue.length}`;
+    document.getElementById('simQuestion').textContent = `«${simQueue[simIdx].text}»`;
+  }
+
+  function answerSim(userSaysScam) {
+    const item = simQueue[simIdx];
+    const fb = document.getElementById('simFeedback');
+    const isCorrect = userSaysScam === item.scam;
+    if (isCorrect) simScore++;
+    fb.className = 'feedback ' + (isCorrect ? 'ok' : 'bad');
+    fb.textContent = (isCorrect ? 'Верно! ' : 'Ошибка. ') + item.why;
+    document.getElementById('simBtns').style.display = 'none';
+    document.getElementById('simNextBtn').style.display = 'inline-block';
+  }
+
+  function nextSim() {
+    simIdx++;
+    renderSim();
+  }
+
+  // Simulator 2 (Domains)
+  let domQueue = [], domIdx = 0, domScore = 0;
+  function initDom() {
+    domQueue = shuffle(domDataRaw);
+    domIdx = 0;
+    domScore = 0;
+    renderDom();
+  }
+
+  function renderDom() {
+    const fb = document.getElementById('domFeedback');
+    const nextBtn = document.getElementById('domNextBtn');
+    const btns = document.getElementById('domBtns');
+    fb.style.display = 'none';
+    nextBtn.style.display = 'none';
+
+    if (domIdx >= domQueue.length) {
+      document.getElementById('domCounter').textContent = 'Проверка завершена';
+      btns.innerHTML = `<p>Ваш результат: ${domScore} из ${domQueue.length} правильных ответов.</p>`;
+      return;
+    }
+
+    const item = domQueue[domIdx];
+    document.getElementById('domCounter').textContent = `Раунд ${domIdx + 1} из ${domQueue.length}`;
+    const pair = Math.random() > 0.5
+      ? [{ url: item.real, ok: true }, { url: item.fake, ok: false }]
+      : [{ url: item.fake, ok: false }, { url: item.real, ok: true }];
+
+    btns.innerHTML = pair.map(p => `<button class="icon-btn" onclick="answerDom(${p.ok})">${p.url}</button>`).join('');
+  }
+
+  function answerDom(isOk) {
+    const item = domQueue[domIdx];
+    const fb = document.getElementById('domFeedback');
+    if (isOk) domScore++;
+    fb.className = 'feedback ' + (isOk ? 'ok' : 'bad');
+    fb.textContent = (isOk ? 'Точно! ' : 'Неверно. ') + item.hint;
+    document.getElementById('domBtns').innerHTML = '';
+    document.getElementById('domNextBtn').style.display = 'inline-block';
+  }
+
+  function nextDom() {
+    domIdx++;
+    renderDom();
+  }
+
+  // Password Checker & Cyberpunk Easter Egg
+  let cpTriggered = false;
+  function checkPassword() {
+    const val = document.getElementById('pwdInput').value;
+    const meter = document.getElementById('pwdMeter');
+    const res = document.getElementById('pwdResult');
+
+    if (val.trim().toLowerCase() === 'cyberpunk') {
+      setAccent('cyberpunk');
+      if (!cpTriggered) {
+        cpTriggered = true;
+        showToast('SYSTEM OVERRIDE // Активирован стиль Cyberpunk 2077!');
+      }
+    }
+
+    if (!val) {
+      meter.style.width = '0%';
+      res.textContent = 'Введите пароль, чтобы увидеть оценку сложности и примерное время подбора.';
+      return;
+    }
+
     let score = 0;
     if (val.length >= 8) score += 25;
     if (val.length >= 12) score += 25;
@@ -976,29 +1131,74 @@
     if (/\d/.test(val)) score += 15;
     if (/[^A-Za-zА-Яа-я0-9]/.test(val)) score += 15;
 
-    passBar.style.width = score + '%';
-    if (score < 40) {
-      passBar.style.background = 'var(--danger)';
-      passResult.textContent = `Слабый пароль (${score}%). Взламывается перебором за несколько секунд. Добавьте длину, цифры и спецсимволы.`;
+    meter.style.width = score + '%';
+    if (score < 45) {
+      meter.style.background = 'var(--danger)';
+      res.textContent = `Слабый пароль (${score}%). Программа перебора подберёт его за несколько секунд. Добавьте длину и спецсимволы.`;
     } else if (score < 80) {
-      passBar.style.background = 'var(--warning)';
-      passResult.textContent = `Средний пароль (${score}%). Подойдёт для второстепенных сайтов, но для почты и соцсетей лучше усилить.`;
+      meter.style.background = 'var(--warning)';
+      res.textContent = `Средний пароль (${score}%). Подойдёт для второстепенных сайтов, но для почты и соцсетей лучше усилить.`;
     } else {
-      passBar.style.background = 'var(--success)';
-      passResult.textContent = `Надёжный пароль (${score}%). Высокая стойкость к автоматическому подбору.`;
+      meter.style.background = 'var(--success)';
+      res.textContent = `Надёжный пароль (${score}%). На взлом перебором потребуются десятки лет.`;
     }
   }
 
-  passInput.addEventListener('input', e => checkPassword(e.target.value));
-  document.getElementById('pass-gen').addEventListener('click', () => {
+  function generatePassword() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
     let pwd = '';
-    for (let i = 0; i < 14; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
-    passInput.value = pwd;
-    checkPassword(pwd);
-    navigator.clipboard?.writeText(pwd);
-    showToast('Надёжный пароль сгенерирован и скопирован!');
-  });
+    for (let i = 0; i < 14; i++) {
+      pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const input = document.getElementById('pwdInput');
+    input.value = pwd;
+    checkPassword();
+  }
+
+  function copyPassword() {
+    const val = document.getElementById('pwdInput').value;
+    if (!val) return;
+    navigator.clipboard.writeText(val);
+    showToast('Пароль скопирован в буфер обмена');
+  }
+
+  // Binary Canvas Animation
+  const canvas = document.getElementById('binaryCanvas');
+  const ctx = canvas.getContext('2d');
+  let drops = [];
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const cols = Math.floor(canvas.width / 18);
+    drops = Array(cols).fill(1);
+  }
+
+  function drawBinary() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    ctx.fillStyle = accent || '#3b82f6';
+    ctx.font = '14px monospace';
+
+    for (let i = 0; i < drops.length; i++) {
+      const bit = Math.random() > 0.5 ? '1' : '0';
+      ctx.fillText(bit, i * 18, drops[i] * 18);
+      if (drops[i] * 18 > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  setInterval(drawBinary, 70);
+
+  // Init
+  renderSchemes();
+  initSim();
+  initDom();
 </script>
 </body>
 </html>
